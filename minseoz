@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>아재개그 퀴즈 - 웃음 점수 도전!</title>
+  <style>
+    /* 기본 리셋 */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html,body { height: 100%; }
+    body {
+      font-family: "Noto Sans KR", "Pretendard", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(180deg, #fffef9 0%, #f0fbf4 100%);
+      color: #1f2937;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    /* 컨테이너 */
+    .quiz-wrap {
+      width: 100%;
+      max-width: 900px;
+      background: white;
+      border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(33, 47, 60, 0.12);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      min-height: 560px;
+    }
+
+    /* 왼쪽: 퀴즈 화면 */
+    .quiz-main {
+      padding: 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .brand {
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+    .logo {
+      width:56px;
+      height:56px;
+      border-radius:12px;
+      background: linear-gradient(135deg,#66bb6a,#2f855a);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:white;
+      font-weight:800;
+      font-size:18px;
+      box-shadow: 0 6px 18px rgba(47,133,90,0.18);
+    }
+    .brand h1 {
+      font-size:18px;
+      letter-spacing: -0.4px;
+      color:#134e3a;
+    }
+    .brand p { font-size:12px; color:#475569; margin-top:2px; }
+
+    .progress {
+      height:10px;
+      background: #eefaf0;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-top:6px;
+    }
+    .progress > i {
+      display:block;
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg,#38a169,#68d391);
+      transition: width 400ms ease;
+    }
+
+    .question-box {
+      margin-top:14px;
+      padding: 22px;
+      border-radius: 12px;
+      background: linear-gradient(180deg,#f8fff9, #ffffff);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.6);
+      min-height: 140px;
+    }
+    .question-number {
+      font-size:13px;
+      color:#22543d;
+      font-weight:700;
+      margin-bottom:8px;
+    }
+    .question-text {
+      font-size:20px;
+      color:#0f172a;
+    }
+
+    .choices {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .choice {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid #e6f4ea;
+      cursor: pointer;
+      transition: transform 150ms ease, box-shadow 150ms ease, background 150ms;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      font-weight:600;
+      color:#0f172a;
+    }
+    .choice:hover { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(34,84,61,0.08); }
+    .choice.disabled { cursor: default; opacity: 0.8; transform:none; box-shadow:none; }
+    .choice.correct { background: #ecfdf5; border-color:#81e6c0; }
+    .choice.wrong { background: #fff5f5; border-color:#feb2b2; }
+
+    .choice .label {
+      width:36px; height:36px; border-radius:8px; display:inline-grid; place-items:center;
+      font-weight:800; color:white;
+      background: linear-gradient(135deg,#a3e635,#2f855a);
+      font-size:14px;
+    }
+    .choice.wrong .label { background: linear-gradient(135deg,#f56565,#e53e3e); }
+    .choice.correct .label { background: linear-gradient(135deg,#34d399,#059669); }
+
+    .actions {
+      margin-top:18px;
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+    .btn {
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-weight:700;
+      background:#2f855a;
+      color:white;
+      box-shadow: 0 8px 18px rgba(47,133,90,0.12);
+      transition: transform 120ms ease;
+    }
+    .btn:active { transform: translateY(2px); }
+    .btn.secondary {
+      background: transparent;
+      border: 2px solid #e6f4ea;
+      color: #0f172a;
+      font-weight:700;
+    }
+
+    .feedback {
+      margin-top:8px;
+      font-size:14px;
+      color:#475569;
+      min-height:22px;
+    }
+
+    /* 오른쪽: 점수/요약 패널 */
+    .summary {
+      background: linear-gradient(180deg,#f7fff9,#f0fff4);
+      padding:28px;
+      display:flex;
+      flex-direction:column;
+      gap:18px;
+      border-left: 1px solid rgba(34,84,61,0.05);
+    }
+    .score-card {
+      background: white;
+      border-radius:12px;
+      padding:16px;
+      box-shadow: 0 6px 16px rgba(10,20,30,0.04);
+      text-align:center;
+    }
+    .score-card h3 { color:#22543d; font-size:16px; margin-bottom:4px; }
+    .score {
+      font-size:40px;
+      font-weight:900;
+      color:#0f172a;
+    }
+    .small { font-size:13px; color:#475569; margin-top:6px; }
+
+    .list {
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      font-size:14px;
+    }
+
+    .progress-legend { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    .legend-item { display:flex; gap:8px; align-items:center; color:#475569; font-size:13px; }
+    .color-box { width:14px; height:14px; border-radius:4px; }
+
+    /* 반응형 */
+    @media (max-width:980px) {
+      .quiz-wrap { grid-template-columns: 1fr; max-width:720px; }
+      .summary { order: -1; border-left:none; border-bottom: 1px solid rgba(34,84,61,0.05); }
+      .quiz-main { padding:20px; }
+    }
+
+    @media (max-width:520px) {
+      .choices { grid-template-columns: 1fr; }
+      .brand h1 { font-size:16px; }
+      .question-text { font-size:18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="quiz-wrap" role="application" aria-labelledby="quiz-title">
+    <main class="quiz-main">
+      <div class="brand" aria-hidden="true">
+        <div class="logo">AG</div>
+        <div>
+          <h1 id="quiz-title">아재개그 퀴즈</h1>
+          <p>오지선다형 | 웃음 점수 챌린지 — 과연 넌 몇 개 맞힐 수 있을까?</p>
+        </div>
+      </div>
+
+      <div class="progress" aria-hidden="true"><i id="progress-bar" style="width:0%"></i></div>
+
+      <div class="question-box" id="question-box" aria-live="polite">
+        <div class="question-number" id="q-number">문제 1 / 10</div>
+        <div class="question-text" id="q-text">문장이 들어갑니다</div>
+
+        <div class="choices" id="choices" role="list">
+          <!-- 선택지 버튼들이 자바스크립트로 채워짐 -->
+        </div>
+
+        <div class="feedback" id="feedback" aria-live="polite"></div>
+
+        <div class="actions">
+          <button class="btn" id="next-btn" disabled>다음 문제 →</button>
+          <button class="btn secondary" id="skip-btn">건너뛰기</button>
+          <button class="btn secondary" id="restart-btn">다시하기</button>
+        </div>
+      </div>
+    </main>
+
+    <aside class="summary" aria-label="요약 패널">
+      <div class="score-card" role="status" aria-live="polite">
+        <h3>현재 점수</h3>
+        <div class="score" id="score">0</div>
+        <div class="small">정답당 +10점 / 오답은 0점</div>
+      </div>
+
+      <div class="list">
+        <div>
+          <strong>진행 상황</strong>
+          <div style="margin-top:8px;" class="progress-legend">
+            <div class="legend-item"><span class="color-box" style="background:#ecfdf5;border:1px solid #81e6c0"></span>정답</div>
+            <div class="legend-item"><span class="color-box" style="background:#fff5f5;border:1px solid #feb2b2"></span>오답</div>
+            <div class="legend-item"><span class="color-box" style="background:#fff"></span>미시도</div>
+          </div>
+        </div>
+
+        <div>
+          <strong>맞힌 문제 목록</strong>
+          <div id="correct-list" style="margin-top:8px;color:#475569;font-size:14px">아직 없습니다.</div>
+        </div>
+
+        <div>
+          <strong>틀린 문제 목록</strong>
+          <div id="wrong-list" style="margin-top:8px;color:#475569;font-size:14px">아직 없습니다.</div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    // 문제 데이터 (오지선다형)
+    const questions = [
+      {
+        q: "감기에 걸린 컴퓨터가 하는 말은?",
+        choices: ["크럭션!", "아프터!", "바이러스!", "감기요?", "어... 리셋?"],
+        answer: 0,
+        explain: "아재개그 포인트: '크럭션'은 '크럭션(쿠션)' 아님 '크'소리로 웃기려는 말장난."
+      },
+      {
+        q: "빵이 운동을 하면 뭐가 될까?",
+        choices: ["토스트", "프레즐", "풀-드(운동된)", "식빵근육", "헬스빵"],
+        answer: 0,
+        explain: "'토스트'는 '토스(toss) + 트'가 아니라 아재개그로 '토스트(토스 + 트)'로 웃기는 말장난."
+      },
+      {
+        q: "두 마리 고양이가 싸우면?",
+        choices: ["캣파이트", "냐옹전", "고양이 배틀", "묘(猫)전", "캣-클래시"],
+        answer: 3,
+        explain: "'묘전(猫戰)'— 한국어 말장난 느낌으로 선택지 중 가장 아재 느낌!"
+      },
+      {
+        q: "감자가 길을 건너면 뭐가 될까?",
+        choices: ["감자칩", "프라잉감자", "길감자", "프렌치프라이", "건너감자"],
+        answer: 2,
+        explain: "'길감자'는 '길 건너간 감자'를 직설적으로 말하는 아재개그 스타일."
+      },
+      {
+        q: "수박이 학교에 가면 뭐라고 할까?",
+        choices: ["수업시작!", "씨앗 공부", "수박씨", "학생: 수박입니다", "수업을 듣다"],
+        answer: 2,
+        explain: "수박의 '씨'를 이용한 말장난: '수박씨' (학생 신분 같은 느낌)."
+      },
+      {
+        q: "바닷물이 힘들어하면 뭐라고 할까?",
+        choices: ["아... 소금물", "파도쳐", "휴식 좀", "짠해", "물러가라"],
+        answer: 3,
+        explain: "'짠해'는 '짠(바다의 맛) + 해(슬픔)' 합성 느낌의 아재개그."
+      },
+      {
+        q: "달이 아프면 어디로 갈까?",
+        choices: ["문병", "달병원", "월-급", "루나클리닉", "위로의 달"],
+        answer: 1,
+        explain: "'달병원'은 직관적인 말장난—'달'이 아프면 병원 가자!"
+      },
+      {
+        q: "치과에서 하는 운동은?",
+        choices: ["칫솔질 요가", "스케일링 런지", "플라크 푸시업", "치근 운동", "치아 크런치"],
+        answer: 4,
+        explain: "'치아 크런치'는 운동명(크런치)을 치아에 붙여 웃기는 스타일."
+      },
+      {
+        q: "컴퓨터가 팔이 아프면 뭐라고 할까?",
+        choices: ["마우스 휴식", "팔-그램", "팔레트", "키보드 쉬어", "포인터 휴지"],
+        answer: 0,
+        explain: "컴퓨터와 마우스 연관(마우스를 쉬게 하라는 의미)으로 장난스럽게 표현."
+      },
+      {
+        q: "고양이가 좋아하는 음료는?",
+        choices: ["우유", "야옹차", "캣푸치노", "냥코콜라", "캣밀크"],
+        answer: 2,
+        explain: "캣푸치노는 카푸치노의 말장난 버전—아재개그 느낌."
+      }
+    ];
+
+    // 점수 및 상태
+    let currentIndex = 0;
+    let score = 0;
+    const POINT_PER_CORRECT = 10;
+    const total = questions.length;
+    const chosenState = Array(total).fill(null); // null / true(correct) / false(wrong)
+
+    // DOM 요소
+    const qNumber = document.getElementById('q-number');
+    const qText = document.getElementById('q-text');
+    const choicesEl = document.getElementById('choices');
+    const nextBtn = document.getElementById('next-btn');
+    const skipBtn = document.getElementById('skip-btn');
+    const restartBtn = document.getElementById('restart-btn');
+    const feedback = document.getElementById('feedback');
+    const scoreEl = document.getElementById('score');
+    const progressBar = document.getElementById('progress-bar');
+    const correctList = document.getElementById('correct-list');
+    const wrongList = document.getElementById('wrong-list');
+
+    // 초기 렌더
+    function renderQuestion(idx) {
+      const item = questions[idx];
+      qNumber.textContent = `문제 ${idx+1} / ${total}`;
+      qText.textContent = item.q;
+      choicesEl.innerHTML = '';
+      feedback.textContent = '';
+      nextBtn.disabled = true;
+
+      // 5지선다 보장: 만약 choices 길이 다르면 맞추기
+      const choices = item.choices.slice();
+      while (choices.length < 5) choices.push('...');
+
+      // 랜덤 섞기: 하지만 우리는 정답 인덱스를 유지하기 위해 배열의 인덱스를 기억
+      // 여기서는 섞지 않고 고정 순서로 보여줌 (원하면 섞을 수 있음)
+      choices.forEach((text, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'choice';
+        btn.type = 'button';
+        btn.setAttribute('data-choice', i);
+        btn.setAttribute('role', 'listitem');
+        btn.innerHTML = `<div class="label">${String.fromCharCode(65 + i)}</div><div>${text}</div>`;
+        btn.addEventListener('click', () => handleChoiceClick(btn, i));
+        choicesEl.appendChild(btn);
+      });
+
+      // 진도바 업데이트
+      const percent = Math.round((idx / total) * 100);
+      progressBar.style.width = percent + '%';
+    }
+
+    function handleChoiceClick(button, choiceIdx) {
+      // 이미 시도한 문제라면 막기
+      if (chosenState[currentIndex] !== null) return;
+
+      const correctIdx = questions[currentIndex].answer;
+      const choicesBtns = Array.from(choicesEl.querySelectorAll('.choice'));
+      choicesBtns.forEach(b => b.classList.add('disabled'));
+
+      if (choiceIdx === correctIdx) {
+        button.classList.add('correct');
+        feedback.textContent = "정답! 😊 " + (questions[currentIndex].explain || '');
+        score += POINT_PER_CORRECT;
+        chosenState[currentIndex] = true;
+        updateLists();
+      } else {
+        button.classList.add('wrong');
+        // 정답 버튼 표시
+        const correctBtn = choicesBtns.find(b => Number(b.getAttribute('data-choice')) === correctIdx);
+        if (correctBtn) correctBtn.classList.add('correct');
+        feedback.textContent = "아깝네.. 정답은 " + String.fromCharCode(65 + correctIdx) + "번이에요. " + (questions[currentIndex].explain || '');
+        chosenState[currentIndex] = false;
+        updateLists();
+      }
+      scoreEl.textContent = score;
+      nextBtn.disabled = false;
+    }
+
+    function updateLists() {
+      const correctIdxs = chosenState.map((v,i) => v === true ? i+1 : null).filter(Boolean);
+      const wrongIdxs = chosenState.map((v,i) => v === false ? i+1 : null).filter(Boolean);
+      correctList.textContent = correctIdxs.length ? correctIdxs.join(', ') : '아직 없습니다.';
+      wrongList.textContent = wrongIdxs.length ? wrongIdxs.join(', ') : '아직 없습니다.';
+    }
+
+    nextBtn.addEventListener('click', () => {
+      if (currentIndex < total - 1) {
+        currentIndex++;
+        renderQuestion(currentIndex);
+      } else {
+        // 마지막이면 결과 보여주기
+        showFinal();
+      }
+    });
+
+    skipBtn.addEventListener('click', () => {
+      // 스킵은 오답 처리하지 않고 다음으로 (단, 이미 시도했다면 다음)
+      if (currentIndex < total - 1) {
+        currentIndex++;
+        renderQuestion(currentIndex);
+      } else {
+        showFinal();
+      }
+    });
+
+    restartBtn.addEventListener('click', () => {
+      if (!confirm("퀴즈를 처음부터 다시 시작하시겠습니까?")) return;
+      currentIndex = 0; score = 0;
+      for (let i=0;i<chosenState.length;i++) chosenState[i] = null;
+      scoreEl.textContent = score;
+      updateLists();
+      renderQuestion(currentIndex);
+    });
+
+    function showFinal() {
+      // 진도바 100%
+      progressBar.style.width = '100%';
+
+      // 요약 모달 대신 질문 박스에 결과 표시
+      qNumber.textContent = `결과`;
+      qText.textContent = `총점: ${score}점 (${Math.round((score / (total * POINT_PER_CORRECT)) * 100)}%)`;
+      choicesEl.innerHTML = `
+        <div style="padding:16px;color:#475569">
+          <p>맞힌 문제: ${chosenState.filter(v => v===true).length}개</p>
+          <p>틀린 문제: ${chosenState.filter(v => v===false).length}개</p>
+          <p style="margin-top:10px">재밌게 보셨다면 친구에게 공유하거나 다시 도전해보세요! 😆</p>
+        </div>
+      `;
+      feedback.textContent = '';
+      nextBtn.disabled = true;
+    }
+
+    // 초기 실행
+    renderQuestion(currentIndex);
+
+    // 키보드 조작 (숫자 1~5: 선택, n: 다음, r: 다시)
+    window.addEventListener('keydown', (e) => {
+      if (e.key >= '1' && e.key <= '5') {
+        const idx = Number(e.key) - 1;
+        const btn = choicesEl.querySelector(`.choice[data-choice="${idx}"]`);
+        if (btn && !btn.classList.contains('disabled')) btn.click();
+      } else if (e.key === 'n' || e.key === 'N') {
+        if (!nextBtn.disabled) nextBtn.click();
+      } else if (e.key === 'r' || e.key === 'R') {
+        restartBtn.click();
+      } else if (e.key === 's' || e.key === 'S') {
+        skipBtn.click();
+      }
+    });
+  </script>
+</body>
+</html>
